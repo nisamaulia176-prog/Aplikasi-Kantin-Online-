@@ -1,0 +1,705 @@
+import React, { useState } from 'react';
+import { 
+  Utensils, 
+  ChevronDown, 
+  GraduationCap, 
+  ShoppingCart, 
+  LogOut, 
+  Coffee, 
+  Tag, 
+  ClipboardList, 
+  History, 
+  Plus, 
+  Clock, 
+  Trash2, 
+  ArrowLeft, 
+  Users, 
+  FileText, 
+  PlusCircle,
+  Home 
+} from 'lucide-react';
+
+// --- MOCK DATA AWAL ---
+const INITIAL_MENU = [
+    { id: 1, name: "Nasi Goreng Spesial", price: 15000, category: "Makanan", stock: 20, image: "https://images.unsplash.com/photo-1603133872878-684f571d70f2?w=500&q=80", vendor: "Bu Kantin A", isPromo: false },
+    { id: 2, name: "Ayam Geprek Sambal Ijo", price: 18000, category: "Makanan", stock: 15, image: "https://images.unsplash.com/photo-1649177400619-a09013367a15?w=500&q=80", vendor: "Pak Budi", isPromo: true, promoPrice: 15000, promoDesc: "Diskon Makan Siang" },
+    { id: 3, name: "Es Teh Manis", price: 5000, category: "Minuman", stock: 50, image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=500&q=80", vendor: "Bu Kantin A", isPromo: false },
+    { id: 4, name: "Jus Alpukat", price: 12000, category: "Minuman", stock: 10, image: "https://images.unsplash.com/photo-1601033767906-3e3522501af8?w=500&q=80", vendor: "Juice Corner", isPromo: false },
+    { id: 5, name: "Risoles Mayones", price: 3000, category: "Snack", stock: 30, image: "https://images.unsplash.com/photo-1625243108774-3d81507822d3?w=500&q=80", vendor: "Snack Corner", isPromo: true, promoPrice: 2500, promoDesc: "Beli Banyak Lebih Murah" },
+    { id: 6, name: "Mie Ayam Bakso", price: 14000, category: "Makanan", stock: 25, image: "https://images.unsplash.com/photo-1585508282372-317894d62df1?w=500&q=80", vendor: "Pak Budi", isPromo: false },
+    // Variasi Menu Baru
+    { id: 7, name: "Soto Ayam", price: 12000, category: "Makanan", stock: 20, image: "https://images.unsplash.com/photo-1572656631137-7935297eff55?w=500&q=80", vendor: "Bu Kantin A", isPromo: false },
+    { id: 8, name: "Batagor Kuah", price: 10000, category: "Snack", stock: 15, image: "https://images.unsplash.com/photo-1564844536311-de23142cc762?w=500&q=80", vendor: "Snack Corner", isPromo: false },
+    { id: 9, name: "Seblak Pedas", price: 11000, category: "Makanan", stock: 12, image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=500&q=80", vendor: "Snack Corner", isPromo: true, promoPrice: 9000, promoDesc: "Pedas Mantap" },
+    { id: 10, name: "Nasi Uduk Komplit", price: 13000, category: "Makanan", stock: 18, image: "https://images.unsplash.com/photo-1644386991096-5e572d34c2e3?w=500&q=80", vendor: "Bu Kantin A", isPromo: false },
+    { id: 11, name: "Es Jeruk Segar", price: 6000, category: "Minuman", stock: 30, image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?w=500&q=80", vendor: "Juice Corner", isPromo: false },
+    { id: 12, name: "Air Mineral", price: 4000, category: "Minuman", stock: 100, image: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=500&q=80", vendor: "Bu Kantin A", isPromo: false },
+    { id: 13, name: "Donat Kentang", price: 5000, category: "Snack", stock: 25, image: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=500&q=80", vendor: "Snack Corner", isPromo: true, promoPrice: 4000, promoDesc: "Manis Lembut" },
+];
+
+const INITIAL_VENDORS = [
+    { id: 1, name: "Bu Kantin A", owner: "Bu Siti" },
+    { id: 2, name: "Pak Budi", owner: "Pak Budi" },
+    { id: 3, name: "Juice Corner", owner: "Kak Tari" },
+    { id: 4, name: "Snack Corner", owner: "Mang Asep" },
+];
+
+// --- COMPONENTS ---
+
+// 1. LOGIN PAGE
+const LoginPage = ({ onLogin }) => {
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [role, setRole] = useState("Siswa");
+    const [error, setError] = useState("");
+
+    const handleLogin = (e) => {
+        e.preventDefault();
+        if (!username || !password) {
+            setError("Harap isi semua kolom!");
+            return;
+        }
+        onLogin({ username, role });
+    };
+
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-400 to-green-400 p-4 font-sans">
+            <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md animate-fade-in">
+                <div className="text-center mb-8">
+                    <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Utensils className="text-blue-600" size={32} />
+                    </div>
+                    <h1 className="text-2xl font-bold text-slate-800">SMAN 1 DRAMAGA</h1>
+                    <p className="text-slate-500">Aplikasi Kantin Digital</p>
+                </div>
+
+                <form onSubmit={handleLogin} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">Username</label>
+                        <input 
+                            type="text" 
+                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                            placeholder="Masukkan username"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">Sebagai</label>
+                        <div className="relative">
+                            <select 
+                                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none appearance-none bg-white"
+                                value={role}
+                                onChange={(e) => setRole(e.target.value)}
+                            >
+                                <option value="Siswa">Siswa</option>
+                                <option value="Guru">Guru</option>
+                                <option value="Penjual">Penjual</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                            <ChevronDown className="absolute right-3 top-3 text-slate-400" size={16} />
+                        </div>
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                        <input 
+                            type="password" 
+                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                            placeholder="Masukkan password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                        />
+                    </div>
+                    
+                    {error && <p className="text-red-500 text-sm text-center bg-red-50 p-2 rounded">{error}</p>}
+
+                    <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition shadow-lg transform active:scale-[0.98]">
+                        Masuk
+                    </button>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+// --- UTAMA APLIKASI ---
+export default function App() {
+    const [user, setUser] = useState(null); // { username, role }
+    const [view, setView] = useState("dashboard"); // dashboard, menu, cart, orders, promo, admin_vendors, vendor_orders
+    const [menu, setMenu] = useState(INITIAL_MENU);
+    const [cart, setCart] = useState([]);
+    const [orders, setOrders] = useState([]);
+    const [vendors, setVendors] = useState(INITIAL_VENDORS);
+
+    // --- FUNGSI HELPER ---
+    const formatRupiah = (number) => {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+    };
+
+    const addToCart = (item) => {
+        const existing = cart.find(c => c.id === item.id);
+        if (existing) {
+            setCart(cart.map(c => c.id === item.id ? { ...c, qty: c.qty + 1 } : c));
+        } else {
+            setCart([...cart, { ...item, qty: 1 }]);
+        }
+    };
+
+    const removeFromCart = (id) => {
+        setCart(cart.filter(c => c.id !== id));
+    };
+
+    const handleCheckout = () => {
+        if (cart.length === 0) return;
+        const newOrder = {
+            id: `ORD-${Math.floor(Math.random() * 10000)}`,
+            items: cart,
+            total: cart.reduce((sum, item) => sum + ((item.isPromo ? item.promoPrice : item.price) * item.qty), 0),
+            status: "Diterima",
+            customerName: user.username,
+            date: new Date().toLocaleString(),
+            role: user.role
+        };
+        setOrders([newOrder, ...orders]);
+        setCart([]);
+        setView("orders");
+    };
+
+    const updateOrderStatus = (orderId, newStatus) => {
+        setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
+    };
+
+    const updateMenuData = (id, field, value) => {
+        setMenu(menu.map(m => m.id === id ? { ...m, [field]: value } : m));
+    };
+    
+    const deleteMenuItem = (id) => {
+        if(window.confirm("Hapus menu ini?")) {
+            setMenu(menu.filter(m => m.id !== id));
+        }
+    };
+
+    const addMenuItem = (newItem) => {
+        setMenu([...menu, { ...newItem, id: Date.now() }]);
+    };
+
+    const handleLogout = () => {
+        setUser(null);
+        setView("dashboard");
+        setCart([]);
+    };
+
+    if (!user) {
+        return <LoginPage onLogin={setUser} />;
+    }
+
+    // --- NAVIGATION BAR ---
+    const Navbar = () => (
+        <nav className="bg-white shadow-sm sticky top-0 z-50 font-sans">
+            <div className="max-w-6xl mx-auto px-4">
+                <div className="flex justify-between items-center h-16">
+                    <div className="flex items-center gap-2 cursor-pointer" onClick={() => setView('dashboard')}>
+                        <div className="bg-blue-600 p-1.5 rounded-lg">
+                            <GraduationCap className="text-white" size={20} />
+                        </div>
+                        <span className="font-bold text-blue-900 hidden sm:block">SMAN 1 DRAMAGA</span>
+                    </div>
+                    
+                    <div className="flex items-center gap-3">
+                        <span className="text-sm text-slate-600 hidden sm:block mr-2">Halo, <b>{user.username}</b> ({user.role})</span>
+                        
+                        {/* Tombol Home / Kembali ke Dashboard */}
+                        <button 
+                            onClick={() => setView('dashboard')} 
+                            className="p-2 bg-slate-100 hover:bg-slate-200 rounded-full text-slate-600 transition-colors" 
+                            title="Kembali ke Home"
+                        >
+                            <Home size={20} />
+                        </button>
+
+                        {(user.role === 'Siswa' || user.role === 'Guru') && (
+                            <button onClick={() => setView('cart')} className="relative p-2 hover:bg-slate-100 rounded-full transition-colors">
+                                <ShoppingCart className="text-slate-600" size={24} />
+                                {cart.length > 0 && (
+                                    <span className="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">
+                                        {cart.reduce((a,b) => a + b.qty, 0)}
+                                    </span>
+                                )}
+                            </button>
+                        )}
+                        
+                        <button onClick={handleLogout} className="p-2 hover:bg-red-50 rounded-full text-red-500 transition-colors" title="Keluar">
+                            <LogOut size={20} />
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    );
+
+    // --- DASHBOARD COMPONENTS ---
+
+    const ConsumerDashboard = () => (
+        <div className="space-y-6 animate-in fade-in zoom-in duration-300">
+            <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl p-6 text-white shadow-lg flex justify-between items-center">
+                <div>
+                    <h2 className="text-2xl font-bold mb-2">Selamat Datang di Kantin Sehat!</h2>
+                    <p className="opacity-90">Mau makan apa hari ini? Cek promo menarik yuk.</p>
+                </div>
+                <Coffee size={64} className="opacity-20 hidden sm:block" />
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button onClick={() => setView('menu')} className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition flex flex-col items-center gap-3 group">
+                    <div className="bg-orange-100 p-3 rounded-full text-orange-600 group-hover:scale-110 transition-transform"><Utensils /></div>
+                    <span className="font-medium text-slate-700">Lihat Menu</span>
+                </button>
+                <button onClick={() => setView('promo')} className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition flex flex-col items-center gap-3 group">
+                    <div className="bg-red-100 p-3 rounded-full text-red-600 group-hover:scale-110 transition-transform"><Tag /></div>
+                    <span className="font-medium text-slate-700">Promo</span>
+                </button>
+                <button onClick={() => setView('orders')} className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition flex flex-col items-center gap-3 group">
+                    <div className="bg-green-100 p-3 rounded-full text-green-600 group-hover:scale-110 transition-transform"><ClipboardList /></div>
+                    <span className="font-medium text-slate-700">Pesanan Saya</span>
+                </button>
+                <button onClick={() => setView('history')} className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition flex flex-col items-center gap-3 group">
+                    <div className="bg-purple-100 p-3 rounded-full text-purple-600 group-hover:scale-110 transition-transform"><History /></div>
+                    <span className="font-medium text-slate-700">Riwayat</span>
+                </button>
+            </div>
+
+            <div>
+                <h3 className="font-bold text-lg mb-4 text-slate-700 border-l-4 border-blue-500 pl-3">Rekomendasi Hari Ini</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    {menu.slice(0, 6).map(item => (
+                        <MenuCard key={item.id} item={item} onAdd={() => addToCart(item)} />
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+
+    const VendorDashboard = () => {
+        const myOrders = orders; 
+        const activeOrders = myOrders.filter(o => o.status !== 'Selesai');
+        const income = myOrders.filter(o => o.status === 'Selesai').reduce((sum, o) => sum + o.total, 0);
+
+        return (
+            <div className="space-y-6 animate-in fade-in zoom-in duration-300">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="bg-white p-5 rounded-xl shadow-sm border-l-4 border-blue-500 flex items-center justify-between">
+                        <div>
+                            <p className="text-sm text-slate-500">Pesanan Masuk</p>
+                            <p className="text-2xl font-bold text-slate-800">{activeOrders.length}</p>
+                        </div>
+                        <div className="bg-blue-100 p-2 rounded-full text-blue-600"><ClipboardList size={24}/></div>
+                    </div>
+                    <div className="bg-white p-5 rounded-xl shadow-sm border-l-4 border-green-500 flex items-center justify-between">
+                        <div>
+                            <p className="text-sm text-slate-500">Pendapatan</p>
+                            <p className="text-2xl font-bold text-slate-800">{formatRupiah(income)}</p>
+                        </div>
+                        <div className="bg-green-100 p-2 rounded-full text-green-600"><Tag size={24}/></div>
+                    </div>
+                    <div className="bg-white p-5 rounded-xl shadow-sm border-l-4 border-orange-500 flex items-center justify-between">
+                        <div>
+                            <p className="text-sm text-slate-500">Total Menu</p>
+                            <p className="text-2xl font-bold text-slate-800">{menu.length}</p>
+                        </div>
+                         <div className="bg-orange-100 p-2 rounded-full text-orange-600"><Utensils size={24}/></div>
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm p-6">
+                    <div className="flex justify-between items-center mb-6">
+                        <h3 className="font-bold text-lg text-slate-800">Manajemen Pesanan</h3>
+                        <button onClick={() => setView('vendor_menu')} className="px-4 py-2 bg-blue-50 text-blue-700 rounded-lg text-sm hover:bg-blue-100 font-medium transition">Atur Menu</button>
+                    </div>
+
+                    <div className="space-y-4">
+                        {activeOrders.length === 0 ? (
+                            <div className="text-center text-slate-400 py-12 bg-slate-50 rounded-lg border border-dashed border-slate-200">
+                                <p>Tidak ada pesanan aktif saat ini.</p>
+                            </div>
+                        ) : (
+                            activeOrders.map(order => (
+                                <div key={order.id} className="border border-slate-200 rounded-lg p-4 flex flex-col md:flex-row justify-between gap-4 bg-slate-50/50 hover:bg-white transition-colors">
+                                    <div>
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <span className="font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded">{order.id}</span>
+                                            <span className="text-slate-600 text-sm font-medium">{order.customerName} ({order.role})</span>
+                                        </div>
+                                        <ul className="text-sm text-slate-600 mb-2 pl-1 border-l-2 border-slate-200 space-y-1">
+                                            {order.items.map((item, idx) => (
+                                                <li key={idx}>{item.qty}x {item.name}</li>
+                                            ))}
+                                        </ul>
+                                        <p className="font-bold text-slate-800">{formatRupiah(order.total)}</p>
+                                    </div>
+                                    <div className="flex flex-col gap-2 min-w-[150px]">
+                                        <p className="text-xs text-slate-500 uppercase font-bold tracking-wider">Status: <span className="text-slate-800">{order.status}</span></p>
+                                        <div className="flex gap-1">
+                                            <button onClick={() => updateOrderStatus(order.id, 'Diproses')} className={`flex-1 py-1.5 text-xs font-medium rounded transition ${order.status === 'Diproses' ? 'bg-orange-500 text-white shadow-sm' : 'bg-white border hover:bg-slate-50'}`}>Proses</button>
+                                            <button onClick={() => updateOrderStatus(order.id, 'Siap diambil')} className={`flex-1 py-1.5 text-xs font-medium rounded transition ${order.status === 'Siap diambil' ? 'bg-blue-500 text-white shadow-sm' : 'bg-white border hover:bg-slate-50'}`}>Siap</button>
+                                            <button onClick={() => updateOrderStatus(order.id, 'Selesai')} className="flex-1 py-1.5 text-xs font-medium rounded bg-green-500 text-white hover:bg-green-600 shadow-sm">Selesai</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    const AdminDashboard = () => (
+        <div className="space-y-6 animate-in fade-in zoom-in duration-300">
+            <h2 className="text-2xl font-bold text-slate-800">Dashboard Admin</h2>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                    <h3 className="font-bold mb-4 flex items-center gap-2 text-lg"><Users size={20} className="text-blue-500" /> Daftar Penjual</h3>
+                    <ul className="divide-y divide-slate-100">
+                        {vendors.map(v => (
+                            <li key={v.id} className="py-3 flex justify-between items-center group">
+                                <div>
+                                    <p className="font-medium text-slate-800">{v.name}</p>
+                                    <p className="text-xs text-slate-500">Pemilik: {v.owner}</p>
+                                </div>
+                                <button className="text-blue-600 text-sm hover:bg-blue-50 px-3 py-1 rounded transition">Edit</button>
+                            </li>
+                        ))}
+                    </ul>
+                    <button className="mt-4 w-full py-2 border border-dashed border-slate-300 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-blue-600 hover:border-blue-300 transition flex items-center justify-center gap-2">
+                        <Plus size={16}/> Tambah Penjual
+                    </button>
+                </div>
+
+                <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                    <h3 className="font-bold mb-4 flex items-center gap-2 text-lg"><FileText size={20} className="text-blue-500" /> Rekap Transaksi</h3>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm text-left">
+                            <thead className="bg-slate-50 text-slate-500">
+                                <tr>
+                                    <th className="p-3 rounded-tl-lg">ID</th>
+                                    <th className="p-3">Total</th>
+                                    <th className="p-3 rounded-tr-lg">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {orders.slice(0, 5).map(o => (
+                                    <tr key={o.id} className="hover:bg-slate-50/50 transition">
+                                        <td className="p-3 font-medium text-slate-700">{o.id}</td>
+                                        <td className="p-3">{formatRupiah(o.total)}</td>
+                                        <td className="p-3"><span className="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">{o.status}</span></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        {orders.length === 0 && <p className="text-center text-slate-400 mt-8 mb-4">Belum ada transaksi</p>}
+                    </div>
+                     <button onClick={() => setView('vendor_menu')} className="mt-4 w-full py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-sm font-medium">Kelola Semua Menu</button>
+                </div>
+            </div>
+        </div>
+    );
+
+    const MenuCard = ({ item, onAdd, isVendor = false }) => (
+        <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-slate-100 flex flex-col group">
+            <div className="h-40 bg-slate-200 relative overflow-hidden">
+                <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                {item.isPromo && <div className="absolute top-2 right-2 bg-red-500 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm">PROMO</div>}
+            </div>
+            <div className="p-4 flex-1 flex flex-col">
+                <div className="flex justify-between items-start mb-2">
+                    <div>
+                        <h4 className="font-bold text-slate-800 line-clamp-1 text-sm md:text-base">{item.name}</h4>
+                        <p className="text-xs text-slate-500">{item.vendor}</p>
+                    </div>
+                    <span className="text-[10px] font-medium bg-slate-100 px-2 py-1 rounded text-slate-600 uppercase tracking-wide">{item.category}</span>
+                </div>
+                
+                <div className="mt-auto pt-3 border-t border-slate-50">
+                    <div className="flex items-end gap-2 mb-3">
+                        {item.isPromo ? (
+                            <>
+                                <span className="font-bold text-red-600">{formatRupiah(item.promoPrice)}</span>
+                                <span className="text-xs text-slate-400 line-through decoration-slate-300">{formatRupiah(item.price)}</span>
+                            </>
+                        ) : (
+                            <span className="font-bold text-blue-600">{formatRupiah(item.price)}</span>
+                        )}
+                    </div>
+
+                    {isVendor ? (
+                        <div className="flex gap-2">
+                            <input 
+                                type="number" 
+                                className="w-16 border border-slate-300 rounded px-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none" 
+                                value={item.stock} 
+                                onChange={(e) => updateMenuData(item.id, 'stock', parseInt(e.target.value))}
+                            />
+                            <button className="flex-1 bg-blue-500 text-white py-2 rounded text-sm hover:bg-blue-600 transition">Update</button>
+                        </div>
+                    ) : (
+                        <button 
+                            onClick={onAdd} 
+                            disabled={item.stock <= 0}
+                            className={`w-full py-2 rounded-lg font-medium text-sm transition flex items-center justify-center gap-2 active:scale-95 ${item.stock > 0 ? 'bg-green-500 hover:bg-green-600 text-white shadow-green-200 shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                        >
+                            {item.stock > 0 ? <><Plus size={16} /> Tambah</> : 'Stok Habis'}
+                        </button>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+
+    const MenuPage = () => {
+        const [filter, setFilter] = useState("Semua");
+        const categories = ["Semua", "Makanan", "Minuman", "Snack"];
+        
+        const filteredMenu = menu.filter(item => filter === "Semua" ? true : item.category === filter);
+
+        return (
+            <div className="animate-in fade-in zoom-in duration-300 font-sans">
+                <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                    <h2 className="text-2xl font-bold text-slate-800">Daftar Menu</h2>
+                    <div className="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 no-scrollbar">
+                        {categories.map(cat => (
+                            <button 
+                                key={cat} 
+                                onClick={() => setFilter(cat)}
+                                className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition ${filter === cat ? 'bg-blue-600 text-white shadow-md shadow-blue-200' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}`}
+                            >
+                                {cat}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    {filteredMenu.map(item => (
+                        <MenuCard key={item.id} item={item} onAdd={() => addToCart(item)} />
+                    ))}
+                </div>
+            </div>
+        );
+    };
+
+    const PromoPage = () => {
+        const promoItems = menu.filter(item => item.isPromo);
+
+        return (
+            <div className="animate-in fade-in zoom-in duration-300 space-y-6">
+                 <div className="bg-gradient-to-r from-red-50 to-pink-50 border border-red-100 p-4 rounded-xl flex gap-4 items-center shadow-sm">
+                    <div className="bg-white p-2 rounded-full text-red-500 shadow-sm"><Clock size={24} /></div>
+                    <div>
+                        <p className="font-bold text-red-700">Promo Jam Makan Siang!</p>
+                        <p className="text-sm text-red-600">Diskon spesial berlaku pukul 11.00 - 13.00 WIB.</p>
+                    </div>
+                </div>
+
+                <h2 className="text-2xl font-bold text-slate-800">Penawaran Spesial</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {promoItems.map(item => (
+                        <div key={item.id} className="bg-white rounded-xl p-4 shadow-sm flex gap-4 items-center border border-slate-100 group hover:border-red-200 transition">
+                            <img src={item.image} className="w-28 h-28 rounded-lg object-cover shadow-sm" />
+                            <div className="flex-1">
+                                <div className="flex justify-between">
+                                    <h4 className="font-bold text-lg text-slate-800">{item.name}</h4>
+                                    <span className="bg-red-100 text-red-600 text-[10px] px-2 py-1 rounded font-bold h-fit">HEMAT {Math.round(((item.price - item.promoPrice)/item.price)*100)}%</span>
+                                </div>
+                                <p className="text-sm text-slate-500 mb-3">{item.promoDesc || "Potongan harga spesial"}</p>
+                                <div className="flex items-center gap-3 mb-4">
+                                    <span className="text-xl font-bold text-red-600">{formatRupiah(item.promoPrice)}</span>
+                                    <span className="text-sm text-slate-400 line-through">{formatRupiah(item.price)}</span>
+                                </div>
+                                <button onClick={() => addToCart(item)} className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm w-full hover:bg-red-600 transition font-medium shadow-red-100 shadow-sm active:scale-95 transform">Gunakan Promo</button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    };
+
+    const CartPage = () => {
+        const total = cart.reduce((sum, item) => sum + ((item.isPromo ? item.promoPrice : item.price) * item.qty), 0);
+
+        return (
+            <div className="max-w-2xl mx-auto animate-in slide-in-from-bottom-4 duration-300">
+                <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-slate-800">
+                    <button onClick={() => setView('menu')} className="hover:bg-slate-200 p-2 rounded-full transition"><ArrowLeft size={20} /></button>
+                    Keranjang Belanja
+                </h2>
+                
+                {cart.length === 0 ? (
+                    <div className="text-center py-16 bg-white rounded-xl shadow-sm border border-dashed border-slate-200">
+                        <ShoppingCart className="mx-auto text-slate-300 mb-4" size={48} />
+                        <p className="text-slate-500 text-lg">Keranjang masih kosong.</p>
+                        <button onClick={() => setView('menu')} className="mt-6 text-blue-600 font-medium hover:underline">Mulai Pesan Sekarang</button>
+                    </div>
+                ) : (
+                    <div className="space-y-4">
+                        {cart.map(item => (
+                            <div key={item.id} className="bg-white p-4 rounded-xl shadow-sm flex justify-between items-center border border-slate-100">
+                                <div className="flex gap-4 items-center">
+                                    <img src={item.image} className="w-16 h-16 rounded-lg object-cover bg-slate-200" />
+                                    <div>
+                                        <h4 className="font-bold text-slate-800">{item.name}</h4>
+                                        <p className="text-blue-600 font-medium text-sm">{formatRupiah(item.isPromo ? item.promoPrice : item.price)} x {item.qty}</p>
+                                    </div>
+                                </div>
+                                <button onClick={() => removeFromCart(item.id)} className="text-slate-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-full transition"><Trash2 size={20} /></button>
+                            </div>
+                        ))}
+                        
+                        <div className="bg-white p-6 rounded-xl shadow-lg mt-8 border border-slate-100">
+                            <div className="flex justify-between mb-2 text-slate-600">
+                                <span>Subtotal</span>
+                                <span>{formatRupiah(total)}</span>
+                            </div>
+                            <div className="flex justify-between font-bold text-xl text-slate-900 mt-4 pt-4 border-t border-slate-100">
+                                <span>Total Bayar</span>
+                                <span>{formatRupiah(total)}</span>
+                            </div>
+                            <button onClick={handleCheckout} className="w-full bg-green-500 hover:bg-green-600 text-white py-3.5 rounded-xl mt-6 font-bold shadow-lg shadow-green-200 transition transform active:scale-[0.98]">Checkout Sekarang</button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    const OrdersPage = () => {
+        const myOrders = orders.filter(o => o.customerName === user.username);
+        
+        return (
+            <div className="max-w-3xl mx-auto animate-in fade-in zoom-in duration-300">
+                <h2 className="text-2xl font-bold mb-6 text-slate-800">Pesanan Saya</h2>
+                <div className="space-y-4">
+                    {myOrders.length === 0 ? (
+                        <div className="text-center py-12 bg-slate-50 rounded-xl border border-slate-200 border-dashed">
+                            <p className="text-slate-500">Belum ada riwayat pesanan.</p>
+                        </div>
+                    ) : (
+                        myOrders.map(order => (
+                            <div key={order.id} className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                                <div className="flex justify-between items-start mb-4 border-b border-slate-100 pb-4">
+                                    <div>
+                                        <span className="text-xs text-slate-400 uppercase tracking-wider font-bold">ID: {order.id}</span>
+                                        <p className="text-sm text-slate-500">{order.date}</p>
+                                    </div>
+                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                                        order.status === 'Selesai' ? 'bg-green-100 text-green-600' :
+                                        order.status === 'Siap diambil' ? 'bg-blue-100 text-blue-600' :
+                                        'bg-orange-100 text-orange-600'
+                                    }`}>
+                                        {order.status}
+                                    </span>
+                                </div>
+                                <div className="space-y-2 mb-4">
+                                    {order.items.map((item, i) => (
+                                        <div key={i} className="flex justify-between text-sm text-slate-700">
+                                            <span>{item.qty}x {item.name}</span>
+                                            <span className="font-medium">{formatRupiah((item.isPromo ? item.promoPrice : item.price) * item.qty)}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="flex justify-between font-bold pt-3 border-t border-slate-100 text-lg text-slate-800">
+                                    <span>Total</span>
+                                    <span>{formatRupiah(order.total)}</span>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+            </div>
+        );
+    };
+    
+    const VendorMenuPage = () => {
+        return (
+             <div className="animate-in fade-in zoom-in duration-300">
+                <div className="flex items-center gap-4 mb-6">
+                    <button onClick={() => setView(user.role === 'Admin' ? 'dashboard' : 'dashboard')} className="p-2 bg-white rounded-full shadow-sm hover:bg-slate-50 border border-slate-200 transition"><ArrowLeft size={20}/></button>
+                    <h2 className="text-2xl font-bold text-slate-800">Kelola Menu & Stok</h2>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {menu.map(item => (
+                        <div key={item.id} className="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                            <div className="flex gap-4 mb-4">
+                                <img src={item.image} className="w-20 h-20 rounded-lg object-cover bg-slate-100 shadow-sm" />
+                                <div className="flex-1">
+                                    <input 
+                                        className="font-bold text-slate-800 w-full border-b border-transparent hover:border-slate-300 focus:border-blue-500 outline-none mb-1 bg-transparent transition" 
+                                        value={item.name}
+                                        onChange={(e) => updateMenuData(item.id, 'name', e.target.value)}
+                                    />
+                                    <div className="flex items-center text-blue-600 font-medium">
+                                        <span className="text-xs mr-1">Rp</span>
+                                        <input 
+                                            type="number"
+                                            className="w-full border-b border-transparent hover:border-slate-300 focus:border-blue-500 outline-none bg-transparent transition" 
+                                            value={item.price}
+                                            onChange={(e) => updateMenuData(item.id, 'price', parseInt(e.target.value))}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="space-y-3 pt-2 border-t border-slate-50">
+                                <div className="flex justify-between items-center">
+                                    <label className="text-xs text-slate-500 uppercase font-bold">Stok</label>
+                                    <input 
+                                        type="number" 
+                                        className="w-20 border border-slate-300 rounded px-2 py-1 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                        value={item.stock}
+                                        onChange={(e) => updateMenuData(item.id, 'stock', parseInt(e.target.value))}
+                                    />
+                                </div>
+                                 <div className="flex justify-between items-center">
+                                    <label className="text-xs text-slate-500 uppercase font-bold">Status Promo</label>
+                                    <input 
+                                        type="checkbox" 
+                                        className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                                        checked={item.isPromo}
+                                        onChange={(e) => updateMenuData(item.id, 'isPromo', e.target.checked)}
+                                    />
+                                </div>
+                                <button onClick={() => deleteMenuItem(item.id)} className="w-full mt-2 text-red-500 text-xs hover:text-red-600 hover:underline text-right transition font-medium">Hapus Menu</button>
+                            </div>
+                        </div>
+                    ))}
+                    
+                    <button 
+                        onClick={() => addMenuItem({ name: "Menu Baru", price: 10000, stock: 10, category: "Makanan", image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&q=80", vendor: "Saya", isPromo: false })}
+                        className="border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center text-slate-400 hover:bg-slate-50 hover:border-blue-300 hover:text-blue-500 h-full min-h-[200px] transition group"
+                    >
+                        <PlusCircle size={48} className="mb-2 group-hover:scale-110 transition-transform" />
+                        <span className="font-medium">Tambah Menu Baru</span>
+                    </button>
+                </div>
+            </div>
+        )
+    }
+
+    return (
+        <div className="min-h-screen bg-slate-50 pb-20 font-sans text-slate-800">
+            <Navbar />
+            <main className="max-w-6xl mx-auto px-4 py-8">
+                {view === 'dashboard' && user.role === 'Admin' ? <AdminDashboard /> : 
+                 view === 'dashboard' && user.role === 'Penjual' ? <VendorDashboard /> :
+                 view === 'dashboard' ? <ConsumerDashboard /> :
+                 view === 'menu' ? <MenuPage /> :
+                 view === 'promo' ? <PromoPage /> :
+                 view === 'cart' ? <CartPage /> :
+                 view === 'orders' || view === 'history' ? <OrdersPage /> :
+                 view === 'vendor_menu' ? <VendorMenuPage /> : <ConsumerDashboard />
+                }
+            </main>
+        </div>
+    );
+}
